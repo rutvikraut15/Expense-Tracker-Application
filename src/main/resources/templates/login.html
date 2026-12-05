@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Sign In · FinTrack')}"></head>
+<body class="auth-page">
+
+<div class="auth-card" role="main">
+    <!-- Left Brand Panel -->
+    <section class="auth-brand-panel">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <span class="brand-logo" style="background: rgba(255,255,255,0.18); box-shadow: none;">
+                    <i class="bi bi-wallet2"></i>
+                </span>
+                <div>
+                    <div class="fw-bold fs-5">FinTrack</div>
+                    <div class="small opacity-75">Personal Finance Tracker</div>
+                </div>
+            </div>
+
+            <h1 class="h2 fw-bold mt-4 mb-3">Take control of your everyday finances.</h1>
+            <p class="opacity-75 mb-4">
+                Track income and expenses, understand spending categories, and export clean financial reports in seconds.
+            </p>
+
+            <ul class="auth-feature-list">
+                <li>
+                    <span class="auth-feature-icon"><i class="bi bi-graph-up-arrow"></i></span>
+                    <span>Real-time balance, income &amp; savings overview</span>
+                </li>
+                <li>
+                    <span class="auth-feature-icon"><i class="bi bi-pie-chart"></i></span>
+                    <span>Interactive category breakdowns &amp; spending trends</span>
+                </li>
+                <li>
+                    <span class="auth-feature-icon"><i class="bi bi-file-earmark-arrow-down"></i></span>
+                    <span>One-click PDF and Excel statement exports</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="small opacity-75 pt-4">
+            Secured with Spring Security &amp; BCrypt encryption
+        </div>
+    </section>
+
+    <!-- Right Login Form Panel -->
+    <section class="auth-form-panel">
+        <div class="mb-4">
+            <h2 class="h3 fw-bold mb-1">Welcome back</h2>
+            <p class="text-muted small mb-0">
+                Don't have an account?
+                <a th:href="@{/register}" class="fw-semibold text-decoration-none" style="color: var(--primary);">Create one</a>
+            </p>
+        </div>
+
+        <!-- Status Alerts -->
+        <div th:if="${param.error}" class="alert alert-danger d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>Invalid email or password. Please try again.</span>
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>You have been logged out successfully.</span>
+        </div>
+        <div th:if="${param.registered}" class="alert alert-success d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>Account created successfully! Please sign in.</span>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control"
+                       placeholder="you@example.com" required autocomplete="email" />
+                <div class="invalid-feedback">Please enter your email address.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="Enter your password" required autocomplete="current-password" />
+                    <button type="button" class="password-toggle-btn" data-password-toggle="password"
+                            aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <div class="invalid-feedback">Please enter your password.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                Sign In
+            </button>
+        </form>
+
+        <div class="d-flex align-items-center gap-3 my-3">
+            <hr class="flex-grow-1 m-0" style="border-color: var(--border-subtle);" />
+            <span class="small text-muted">Or continue with</span>
+            <hr class="flex-grow-1 m-0" style="border-color: var(--border-subtle);" />
+        </div>
+
+        <div class="d-grid gap-2" th:classappend="${appleEnabled} ? ' d-sm-flex' : ''">
+            <a th:if="${googleEnabled}" th:href="@{/oauth2/authorization/google}" class="social-btn flex-fill">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.03v3.14C3.04 21.14 7.21 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.03 14.01c-.25-.73-.39-1.52-.39-2.34s.14-1.61.39-2.34V6.19H1.03C.37 7.5 0 8.96 0 10.67s.37 3.17 1.03 4.48l4-1.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.19l4 3.14c.98-2.95 3.73-5.58 6.97-5.58z"/>
+                </svg>
+                <span>Google</span>
+            </a>
+
+            <button th:unless="${googleEnabled}" type="button" class="social-btn flex-fill text-muted"
+                    data-bs-toggle="collapse" data-bs-target="#oauthSetupHelp" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.03v3.14C3.04 21.14 7.21 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.03 14.01c-.25-.73-.39-1.52-.39-2.34s.14-1.61.39-2.34V6.19H1.03C.37 7.5 0 8.96 0 10.67s.37 3.17 1.03 4.48l4-1.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.19l4 3.14c.98-2.95 3.73-5.58 6.97-5.58z"/>
+                </svg>
+                <span>Google (Setup Required)</span>
+            </button>
+
+            <a th:if="${appleEnabled}" th:href="@{/oauth2/authorization/apple}" class="social-btn flex-fill">
+                <i class="bi bi-apple fs-5"></i>
+                <span>Apple</span>
+            </a>
+        </div>
+
+        <div th:unless="${googleEnabled}" class="collapse mt-3" id="oauthSetupHelp">
+            <div class="alert alert-info small mb-0" role="alert">
+                <strong>Google Sign-In is not configured yet.</strong><br/>
+                Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> to your <code>.env</code> file
+                (Redirect URI: <code>http://localhost:8080/login/oauth2/code/google</code>), or sign in using Email &amp; Password above.
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (() => {
+        const form = document.querySelector('.needs-validation');
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>

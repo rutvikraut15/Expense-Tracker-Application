@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard · FinTrack')}"></head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard')}"></header>
+
+        <main class="content-area">
+            <!-- Welcome Banner -->
+            <div class="fintech-card p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge-category" th:text="${currentMonth}">Current Month</span>
+                    </div>
+                    <h2 class="h4 fw-bold mb-1">
+                        Welcome back, <span th:text="${name ?: 'User'}">User</span>
+                    </h2>
+                    <p class="text-muted mb-0" th:text="${description}">Here is your financial overview.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/transactions/new/show}" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>New Transaction</span>
+                    </a>
+                    <a th:href="@{/reports}" class="btn btn-outline-clean d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-file-earmark-bar-graph"></i>
+                        <span>View Reports</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Primary KPI Cards -->
+            <div class="row g-3 g-lg-4 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="fintech-card fintech-card-hover kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Balance</span>
+                            <span class="kpi-icon kpi-icon-primary"><i class="bi bi-wallet2"></i></span>
+                        </div>
+                        <div>
+                            <div class="kpi-value"
+                                 th:classappend="${totalBalance < 0} ? ' text-expense' : ''"
+                                 th:text="'₹' + ${#numbers.formatDecimal(totalBalance, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                            <div class="kpi-sub">All-time income minus expenses</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="fintech-card fintech-card-hover kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Income</span>
+                            <span class="kpi-icon kpi-icon-income"><i class="bi bi-arrow-down-left-circle"></i></span>
+                        </div>
+                        <div>
+                            <div class="kpi-value text-income"
+                                 th:text="'₹' + ${#numbers.formatDecimal(totalIncome, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                            <div class="kpi-sub">
+                                This month: <span th:text="'₹' + ${#numbers.formatDecimal(monthlyIncome, 1, 'COMMA', 2, 'POINT')}">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="fintech-card fintech-card-hover kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Expenses</span>
+                            <span class="kpi-icon kpi-icon-expense"><i class="bi bi-arrow-up-right-circle"></i></span>
+                        </div>
+                        <div>
+                            <div class="kpi-value text-expense"
+                                 th:text="'₹' + ${#numbers.formatDecimal(totalExpenses, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                            <div class="kpi-sub">
+                                This month: <span th:text="'₹' + ${#numbers.formatDecimal(totalMonthlyExpenses, 1, 'COMMA', 2, 'POINT')}">₹0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="fintech-card fintech-card-hover kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Monthly Savings</span>
+                            <span class="kpi-icon kpi-icon-warning"><i class="bi bi-piggy-bank"></i></span>
+                        </div>
+                        <div>
+                            <div class="kpi-value"
+                                 th:classappend="${monthlySavings >= 0} ? ' text-income' : ' text-expense'"
+                                 th:text="'₹' + ${#numbers.formatDecimal(monthlySavings, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                            <div class="kpi-sub">
+                                <span th:text="${transactionCount}">0</span> total transactions · Top: <span th:text="${topCategory}">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1: Monthly Income vs Expense & Category Breakdown -->
+            <div class="row g-3 g-lg-4 mb-4">
+                <div class="col-12 col-lg-7">
+                    <div class="fintech-card h-100">
+                        <div class="card-header-clean">
+                            <h3 class="card-title-clean">Monthly Income vs Expenses</h3>
+                            <span class="badge-category">Last 6 Months</span>
+                        </div>
+                        <div class="card-body-clean pt-2">
+                            <div class="chart-box">
+                                <canvas id="incomeExpenseChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="fintech-card h-100">
+                        <div class="card-header-clean">
+                            <h3 class="card-title-clean">Expense Category Breakdown</h3>
+                            <a th:href="@{/categories}" class="small text-decoration-none fw-semibold" style="color: var(--primary);">Details</a>
+                        </div>
+                        <div class="card-body-clean pt-2">
+                            <div class="chart-box" th:if="${categoryWise != null and !#maps.isEmpty(categoryWise)}">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                            <div th:if="${categoryWise == null or #maps.isEmpty(categoryWise)}"
+                                 class="d-flex flex-column align-items-center justify-content-center text-muted text-center"
+                                 style="height: 290px;">
+                                <i class="bi bi-pie-chart fs-1 mb-2 opacity-50"></i>
+                                <p class="mb-0 small">Add expense transactions to see your category breakdown.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2: Spending Trend & Recent Transactions -->
+            <div class="row g-3 g-lg-4">
+                <div class="col-12 col-lg-5">
+                    <div class="fintech-card h-100">
+                        <div class="card-header-clean">
+                            <h3 class="card-title-clean">Spending Trends</h3>
+                            <span class="badge-category">Last 14 Days</span>
+                        </div>
+                        <div class="card-body-clean pt-2">
+                            <div class="chart-box">
+                                <canvas id="spendingTrendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="fintech-card h-100">
+                        <div class="card-header-clean">
+                            <h3 class="card-title-clean">Recent Transactions</h3>
+                            <a th:href="@{/transactions}" class="btn btn-soft btn-sm">View All</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-clean align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction</th>
+                                        <th>Category</th>
+                                        <th>Date</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${recentTransactions}">
+                                        <td>
+                                            <div class="fw-semibold" th:text="${item.title}">Title</div>
+                                            <div class="small text-muted text-truncate" style="max-width: 220px;"
+                                                 th:if="${item.description != null and !#strings.isEmpty(item.description)}"
+                                                 th:text="${item.description}">Note</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge-category" th:text="${item.category}">Category</span>
+                                        </td>
+                                        <td class="text-muted small" th:text="${item.date}">2026-01-01</td>
+                                        <td class="text-end fw-bold"
+                                            th:classappend="${item.income} ? ' text-income' : ' text-expense'"
+                                            th:text="(${item.income} ? '+₹' : '-₹') + ${#numbers.formatDecimal(item.amount, 1, 'COMMA', 2, 'POINT')}">
+                                            -₹0.00
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(recentTransactions)}">
+                                        <td colspan="4" class="text-center py-5 text-muted">
+                                            <i class="bi bi-receipt fs-2 d-block mb-2 opacity-50"></i>
+                                            No transactions recorded yet.
+                                            <a th:href="@{/transactions/new/show}" class="fw-semibold text-decoration-none">Add your first transaction</a>.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const monthlyLabels = /*[[${monthlyLabels}]]*/ [];
+    const monthlyIncomeData = /*[[${monthlyIncomeData}]]*/ [];
+    const monthlyExpenseData = /*[[${monthlyExpenseData}]]*/ [];
+
+    const categoryWise = /*[[${categoryWise}]]*/ {};
+    const trendLabels = /*[[${trendLabels}]]*/ [];
+    const trendData = /*[[${trendData}]]*/ [];
+
+    const palette = ['#4F46E5', '#10B981', '#F59E0B', '#EF4444', '#06B6D4', '#8B5CF6', '#EC4899', '#64748B'];
+
+    // 1. Monthly Income vs Expense Chart
+    const incExpCtx = document.getElementById('incomeExpenseChart');
+    if (incExpCtx) {
+        new Chart(incExpCtx, {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: monthlyIncomeData,
+                        backgroundColor: '#10B981',
+                        borderRadius: 6,
+                        barPercentage: 0.65
+                    },
+                    {
+                        label: 'Expenses',
+                        data: monthlyExpenseData,
+                        backgroundColor: '#EF4444',
+                        borderRadius: 6,
+                        barPercentage: 0.65
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } },
+                    tooltip: { callbacks: { label: c => `${c.dataset.label}: ₹${Number(c.parsed.y).toLocaleString('en-IN')}` } }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { callback: v => '₹' + v } }
+                }
+            }
+        });
+    }
+
+    // 2. Expense Category Doughnut Chart
+    const catCtx = document.getElementById('categoryChart');
+    if (catCtx && categoryWise && Object.keys(categoryWise).length > 0) {
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(categoryWise),
+                datasets: [{
+                    data: Object.values(categoryWise),
+                    backgroundColor: palette,
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } },
+                    tooltip: { callbacks: { label: c => `${c.label}: ₹${Number(c.parsed).toLocaleString('en-IN')}` } }
+                }
+            }
+        });
+    }
+
+    // 3. Spending Trends Line Chart
+    const trendCtx = document.getElementById('spendingTrendChart');
+    if (trendCtx) {
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Daily Spending',
+                    data: trendData,
+                    borderColor: '#4F46E5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.12)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#4F46E5'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => `Spent: ₹${Number(c.parsed.y).toLocaleString('en-IN')}` } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } },
+                    y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { callback: v => '₹' + v } }
+                }
+            }
+        });
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside th:fragment="sidebar" id="appSidebar" class="sidebar" aria-label="Primary Navigation">
+    <a class="sidebar-brand" th:href="@{/home}">
+        <span class="brand-logo"><i class="bi bi-wallet2"></i></span>
+        <span class="brand-text">
+            <span class="brand-title d-block">FinTrack</span>
+            <span class="brand-sub d-block">Personal Finance</span>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav">
+        <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? ' active'" th:href="@{/home}">
+            <i class="bi bi-grid-1x2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a class="nav-link" th:classappend="${activePage == 'transactions'} ? ' active'" th:href="@{/transactions}">
+            <i class="bi bi-arrow-left-right"></i>
+            <span>Transactions</span>
+        </a>
+
+        <a class="nav-link" th:classappend="${activePage == 'newTransaction'} ? ' active'" th:href="@{/transactions/new/show}">
+            <i class="bi bi-plus-circle"></i>
+            <span>Add Transaction</span>
+        </a>
+
+        <a class="nav-link" th:classappend="${activePage == 'categories'} ? ' active'" th:href="@{/categories}">
+            <i class="bi bi-tags"></i>
+            <span>Categories</span>
+        </a>
+
+        <a class="nav-link" th:classappend="${activePage == 'reports'} ? ' active'" th:href="@{/reports}">
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Reports</span>
+        </a>
+
+        <a class="nav-link" th:classappend="${activePage == 'profile'} ? ' active'" th:href="@{/profile}">
+            <i class="bi bi-person-circle"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="nav-link nav-link-logout">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>
+
+</body>
+</html>

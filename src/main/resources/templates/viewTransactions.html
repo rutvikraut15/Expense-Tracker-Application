@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transactions · FinTrack')}"></head>
+<body>
+
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-wrapper">
+        <header th:replace="~{fragments/layout :: topbar('Transactions')}"></header>
+
+        <main class="content-area">
+            <!-- Alerts -->
+            <div th:if="${param.success != null and param.success[0] == 'added'}"
+                 class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Transaction added successfully.</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${param.success != null and param.success[0] == 'updated'}"
+                 class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Transaction updated successfully.</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${param.success != null and param.success[0] == 'deleted'}"
+                 class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Transaction deleted.</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${param.error != null}"
+                 class="alert alert-warning alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span>Transaction could not be found or you do not have access to it.</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Summary Bar -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-4">
+                    <div class="fintech-card p-3 d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="kpi-label">Showing Transactions</div>
+                            <div class="h4 fw-bold mb-0" th:text="${filteredCount}">0</div>
+                        </div>
+                        <span class="kpi-icon kpi-icon-primary"><i class="bi bi-list-ul"></i></span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="fintech-card p-3 d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="kpi-label">Filtered Income</div>
+                            <div class="h4 fw-bold text-income mb-0"
+                                 th:text="'₹' + ${#numbers.formatDecimal(filteredIncome, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                        </div>
+                        <span class="kpi-icon kpi-icon-income"><i class="bi bi-arrow-down-left-circle"></i></span>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="fintech-card p-3 d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="kpi-label">Filtered Expenses</div>
+                            <div class="h4 fw-bold text-expense mb-0"
+                                 th:text="'₹' + ${#numbers.formatDecimal(filteredExpense, 1, 'COMMA', 2, 'POINT')}">₹0.00</div>
+                        </div>
+                        <span class="kpi-icon kpi-icon-expense"><i class="bi bi-arrow-up-right-circle"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <form class="fintech-card p-3 p-md-4 mb-4" th:action="@{/transactions}" method="get">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-4 col-lg-3">
+                        <label class="form-label">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0"
+                                   placeholder="Title, category, note..." />
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label class="form-label">Type</label>
+                        <select name="type" class="form-select">
+                            <option value="" th:selected="${type == null or type == ''}">All Types</option>
+                            <option value="EXPENSE" th:selected="${type == 'EXPENSE'}">Expense</option>
+                            <option value="INCOME" th:selected="${type == 'INCOME'}">Income</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="" th:selected="${category == null or category == ''}">All Categories</option>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                                    th:selected="${c == category}">Category</option>
+                        </select>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label class="form-label">From</label>
+                        <input type="date" name="from" th:value="${from}" class="form-control" />
+                    </div>
+
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label class="form-label">To</label>
+                        <input type="date" name="to" th:value="${to}" class="form-control" />
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-1 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100" title="Apply filters">
+                            <i class="bi bi-funnel"></i>
+                        </button>
+                        <a th:href="@{/transactions}" class="btn btn-outline-clean" title="Reset filters">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Transactions Table -->
+            <div class="fintech-card overflow-hidden">
+                <div class="card-header-clean border-bottom" style="border-color: var(--border-subtle) !important;">
+                    <h2 class="card-title-clean">Transaction History</h2>
+                    <a th:href="@{/transactions/new/show}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Add Transaction</span>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-clean align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Title &amp; Notes</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="expence : ${expences}">
+                                <td class="text-muted small text-nowrap" th:text="${expence.date}">2026-01-01</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${expence.title}">Title</div>
+                                    <div class="small text-muted"
+                                         th:if="${expence.description != null and !#strings.isEmpty(expence.description)}"
+                                         th:text="${expence.description}">Description</div>
+                                </td>
+                                <td>
+                                    <span class="badge-category" th:text="${expence.category}">Category</span>
+                                </td>
+                                <td>
+                                    <span th:if="${expence.income}" class="badge-income">Income</span>
+                                    <span th:unless="${expence.income}" class="badge-expense">Expense</span>
+                                </td>
+                                <td class="text-end fw-bold text-nowrap"
+                                    th:classappend="${expence.income} ? ' text-income' : ' text-expense'"
+                                    th:text="(${expence.income} ? '+₹' : '-₹') + ${#numbers.formatDecimal(expence.amount, 1, 'COMMA', 2, 'POINT')}">
+                                    -₹0.00
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/transactions/edit/{id}(id=${expence.id})}"
+                                       class="btn btn-sm btn-outline-clean me-1" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal"
+                                            th:attr="data-tx-id=${expence.id},data-tx-title=${expence.title}"
+                                            title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(expences)}">
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                                    <p class="mb-2">No transactions match your criteria.</p>
+                                    <a th:href="@{/transactions/new/show}" class="btn btn-primary btn-sm">Add Transaction</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="deleteModalLabel">Delete Transaction</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-muted">
+                Are you sure you want to delete <strong id="deleteTxTitle" class="text-dark">this transaction</strong>? This action cannot be undone.
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-clean" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteTxForm" method="post" action="">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    const deleteModal = document.getElementById('deleteModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('show.bs.modal', (event) => {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-tx-id');
+            const title = button.getAttribute('data-tx-title') || 'this transaction';
+            document.getElementById('deleteTxTitle').textContent = title;
+            document.getElementById('deleteTxForm').action = `/transactions/delete/${id}`;
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Create Account · FinTrack')}"></head>
+<body class="auth-page">
+
+<div class="auth-card" role="main">
+    <!-- Left Brand Panel -->
+    <section class="auth-brand-panel">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <span class="brand-logo" style="background: rgba(255,255,255,0.18); box-shadow: none;">
+                    <i class="bi bi-wallet2"></i>
+                </span>
+                <div>
+                    <div class="fw-bold fs-5">FinTrack</div>
+                    <div class="small opacity-75">Personal Finance Tracker</div>
+                </div>
+            </div>
+
+            <h1 class="h2 fw-bold mt-4 mb-3">Start building smarter money habits today.</h1>
+            <p class="opacity-75 mb-4">
+                Create your free personal workspace to track every rupee, analyze categories, and stay on top of monthly savings.
+            </p>
+
+            <ul class="auth-feature-list">
+                <li>
+                    <span class="auth-feature-icon"><i class="bi bi-shield-check"></i></span>
+                    <span>Private user-isolated transaction ledger</span>
+                </li>
+                <li>
+                    <span class="auth-feature-icon"><i class="bi bi-tags"></i></span>
+                    <span>Automatic category summaries &amp; charts</span>
+                </li>
+                <li>
+                    <span class="auth-feature-icon"><i class="bi bi-phone"></i></span>
+                    <span>Clean, responsive interface across all devices</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="small opacity-75 pt-4">
+            Free personal finance workspace · Ready in seconds
+        </div>
+    </section>
+
+    <!-- Right Registration Form Panel -->
+    <section class="auth-form-panel">
+        <div class="mb-4">
+            <h2 class="h3 fw-bold mb-1">Create an account</h2>
+            <p class="text-muted small mb-0">
+                Already have an account?
+                <a th:href="@{/login}" class="fw-semibold text-decoration-none" style="color: var(--primary);">Sign in</a>
+            </p>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span th:text="${errorMessage}">Error message</span>
+        </div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post" id="registerForm" class="needs-validation" novalidate>
+            <div class="mb-3">
+                <label for="fullName" class="form-label">Full Name</label>
+                <input type="text" id="fullName" th:field="*{name}" class="form-control"
+                       placeholder="e.g. Ankit Sharma" required autocomplete="name" />
+                <div class="invalid-feedback">Please enter your full name.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" th:field="*{email}" class="form-control"
+                       placeholder="you@example.com" required autocomplete="email" />
+                <div class="invalid-feedback">Please provide a valid email address.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" th:field="*{password}" class="form-control"
+                           placeholder="At least 6 characters" minlength="6" required autocomplete="new-password" />
+                    <button type="button" class="password-toggle-btn" data-password-toggle="password"
+                            aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <div class="invalid-feedback">Password must be at least 6 characters.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+                           placeholder="Re-enter your password" minlength="6" required autocomplete="new-password" />
+                    <button type="button" class="password-toggle-btn" data-password-toggle="confirmPassword"
+                            aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <div class="invalid-feedback" id="confirmFeedback">Passwords must match.</div>
+            </div>
+
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="terms" required />
+                <label class="form-check-label small text-muted" for="terms">
+                    I agree to the Terms of Service &amp; Privacy Policy
+                </label>
+                <div class="invalid-feedback">Please accept the terms to continue.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                Create Account
+            </button>
+        </form>
+
+        <div class="d-flex align-items-center gap-3 my-3">
+            <hr class="flex-grow-1 m-0" style="border-color: var(--border-subtle);" />
+            <span class="small text-muted">Or sign up with</span>
+            <hr class="flex-grow-1 m-0" style="border-color: var(--border-subtle);" />
+        </div>
+
+        <div class="d-grid gap-2" th:classappend="${appleEnabled} ? ' d-sm-flex' : ''">
+            <a th:if="${googleEnabled}" th:href="@{/oauth2/authorization/google}" class="social-btn flex-fill">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.03v3.14C3.04 21.14 7.21 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.03 14.01c-.25-.73-.39-1.52-.39-2.34s.14-1.61.39-2.34V6.19H1.03C.37 7.5 0 8.96 0 10.67s.37 3.17 1.03 4.48l4-1.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.19l4 3.14c.98-2.95 3.73-5.58 6.97-5.58z"/>
+                </svg>
+                <span>Google</span>
+            </a>
+
+            <button th:unless="${googleEnabled}" type="button" class="social-btn flex-fill text-muted"
+                    data-bs-toggle="collapse" data-bs-target="#oauthSetupHelp" aria-expanded="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.03v3.14C3.04 21.14 7.21 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.03 14.01c-.25-.73-.39-1.52-.39-2.34s.14-1.61.39-2.34V6.19H1.03C.37 7.5 0 8.96 0 10.67s.37 3.17 1.03 4.48l4-1.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.19l4 3.14c.98-2.95 3.73-5.58 6.97-5.58z"/>
+                </svg>
+                <span>Google (Setup Required)</span>
+            </button>
+
+            <a th:if="${appleEnabled}" th:href="@{/oauth2/authorization/apple}" class="social-btn flex-fill">
+                <i class="bi bi-apple fs-5"></i>
+                <span>Apple</span>
+            </a>
+        </div>
+
+        <div th:unless="${googleEnabled}" class="collapse mt-3" id="oauthSetupHelp">
+            <div class="alert alert-info small mb-0" role="alert">
+                <strong>Google Sign-Up is not configured yet.</strong><br/>
+                Add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> to your <code>.env</code> file
+                (Redirect URI: <code>http://localhost:8080/login/oauth2/code/google</code>), or create an account with Email &amp; Password above.
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    (() => {
+        const form = document.getElementById('registerForm');
+        const pwd = document.getElementById('password');
+        const confirmPwd = document.getElementById('confirmPassword');
+
+        function validateMatch() {
+            if (!pwd || !confirmPwd) return;
+            if (confirmPwd.value && pwd.value !== confirmPwd.value) {
+                confirmPwd.setCustomValidity('Passwords do not match');
+            } else {
+                confirmPwd.setCustomValidity('');
+            }
+        }
+
+        if (pwd && confirmPwd) {
+            pwd.addEventListener('input', validateMatch);
+            confirmPwd.addEventListener('input', validateMatch);
+        }
+
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                validateMatch();
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>
