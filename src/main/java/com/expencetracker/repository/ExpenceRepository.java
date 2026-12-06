@@ -136,8 +136,8 @@ public interface ExpenceRepository extends JpaRepository<Expence, Long> {
     @Query("SELECT COALESCE(SUM(e.amount), 0) FROM Expence e " +
             "WHERE e.user.id = :userId " +
             "AND (e.type IS NULL OR UPPER(e.type) <> 'INCOME') " +
-            "AND FUNCTION('MONTH', e.date) = :month " +
-            "AND FUNCTION('YEAR', e.date) = :year")
+            "AND EXTRACT(MONTH FROM e.date) = :month " +
+            "AND EXTRACT(YEAR FROM e.date) = :year")
     Double findMonthlyTotalByUser(@Param("userId") Long userId,
             @Param("month") int month,
             @Param("year") int year);
@@ -145,8 +145,8 @@ public interface ExpenceRepository extends JpaRepository<Expence, Long> {
     @Query("SELECT COALESCE(SUM(e.amount), 0) FROM Expence e " +
             "WHERE e.user.id = :userId " +
             "AND UPPER(e.type) = 'INCOME' " +
-            "AND FUNCTION('MONTH', e.date) = :month " +
-            "AND FUNCTION('YEAR', e.date) = :year")
+            "AND EXTRACT(MONTH FROM e.date) = :month " +
+            "AND EXTRACT(YEAR FROM e.date) = :year")
     Double findMonthlyIncomeByUser(@Param("userId") Long userId,
             @Param("month") int month,
             @Param("year") int year);

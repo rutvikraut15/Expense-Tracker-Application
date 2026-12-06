@@ -101,6 +101,13 @@
 		    <scope>runtime</scope>
 		</dependency>
 
+        <!-- PostgreSQL Driver (for Render PostgreSQL deployments) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
