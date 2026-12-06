@@ -35,5 +35,6 @@ build/
 
 ### Environment Variables ###
 .env
-.env.local
+.env.*
+!.env.example
 
